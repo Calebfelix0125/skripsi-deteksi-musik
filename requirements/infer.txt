@@ -1,0 +1,16 @@
+-r base.txt
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+# CATATAN: librosa SENGAJA dipertahankan di inference.
+# Menulis ulang ekstraksi fitur dengan numpy murni demi container yang lebih
+# kecil adalah cara paling umum training/serving skew masuk ke sistem:
+# perbedaan sekecil konvensi padding STFT atau definisi mel filterbank cukup
+# untuk merusak prediksi tanpa memicu error. Correctness > container size.
+
+# --- aplikasi web (auth + riwayat) ---
+psycopg[binary,pool]>=3.1     # driver PostgreSQL, raw SQL tanpa ORM
+bcrypt>=4.1                   # hash password. TANPA passlib: passlib 1.7.4
+                              # (rilis 2020) bermasalah dengan bcrypt >= 4
+python-dotenv>=1.0            # baca .env
+email-validator>=2.0          # dibutuhkan pydantic EmailStr

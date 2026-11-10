@@ -1,0 +1,20 @@
+-r base.txt
+# WAJIB DIPIN sebelum training dimulai -- ganti baris di bawah menjadi
+#     scikit-learn==<versi di mesin Anda>
+# Cek dengan:  python -c "import sklearn; print(sklearn.__version__)"
+#
+# Kenapa: pembagian fold GroupKFold BERUBAH antar-versi scikit-learn.
+# Terverifikasi pada data ini -- split dev/test tetap identik
+# (GroupShuffleSplit, seed 42, 0 baris berpindah), tapi 1.728 dari 4.478 baris
+# berpindah fold CV antara versi yang membuat split_manifest.csv dan 1.7.2.
+# Ini bukan masalah validitas (test tidak tersentuh, dan keempat sel 2x2 memakai
+# split_manifest yang sama), tapi masalah REPRODUKSIBILITAS: angka validasi di
+# skripsi tidak akan bisa dihasilkan ulang di mesin lain.
+# Pin ke versi Anda sendiri -- jangan ke versi ini -- karena features.npz yang
+# sudah ada dibuat dengan versi Anda.
+scikit-learn>=1.3
+optuna>=3.5
+openpyxl>=3.1
+matplotlib>=3.7
+tqdm>=4.66
+pytest>=7.4

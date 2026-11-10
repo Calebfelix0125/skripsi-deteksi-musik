@@ -1,0 +1,74 @@
+# Konfigurasi eksperimen SONICS (AI) vs FMA large (orisinil), semua data, kelas seimbang.
+name: sonics_fma_semua
+
+preprocess:
+  sample_rate: 32000          # PANNs (Kong et al. 2020)
+  channels: 1
+  resampler: soxr_hq
+  silence_trim_top_db: 40.0   # Müller et al. (ASVspoof 2021 Workshop)
+  lowpass_hz: 3054            # dipertahankan dari audit format korpus proyek awal
+  loudness_target_lufs: -23.0 # EBU R128
+  loudness_true_peak_db: -2.0
+  transcode_codec: mp3        # kedua kelas lewat codec+bitrate IDENTIK
+  transcode_bitrate_kbps: 128
+  window_sec: 20.0            # 4 segmen x 5 s dari tengah lagu
+  segment_sec: 5.0
+  n_segments: 4               # KONSTAN -> durasi tidak bocor lewat agregasi
+  segment_overlap: 0.0
+  n_fft: 1024                 # 32 ms @ 32 kHz
+  hop_length: 320             # 10 ms @ 32 kHz
+  win_length: 1024
+  window: hann
+  center: true
+
+mel:
+  n_mels: 128                 # AST (Gong et al. 2021)
+  fmin: 50.0                  # PANNs
+  fmax: null                  # null -> ikut lowpass_hz
+  power: 2.0
+  log_scale: true             # Choi et al. 2018: satu-satunya yg penting
+  top_db: 80.0
+
+features:
+  # Eksperimen dMFCC + IQR spektral -> 31 dimensi per segmen.
+  # Rincian dan provenance tiap nilai: ml/config/schema.py::FeatureConfig
+  n_mfcc: 13                  # 13 MFCC, c0 dibuang -> 12 delta
+  drop_c0: true
+  delta_width: 9
+  mfcc_n_mels: 128
+  mfcc_fmin: 50.0
+  rolloff_percent: 0.85       # Tzanetakis & Cook (2002)
+  lat_start_threshold: 0.2    # Peeters (2004) / Essentia LogAttackTime
+  lat_stop_threshold: 0.9
+  dmfcc_aggregations: [mean, std]
+  spectral_aggregations: [iqr]          # centroid, spread, rolloff, flux
+  irregularity_aggregations: [mean, std]
+
+split:
+  seed: 42                    # pembagian data dibuat scripts/07l (acak per lagu, stratifikasi kelas)
+
+xgboost:
+  n_estimators: 5000
+  early_stopping_rounds: 50
+  learning_rate: 0.05
+  max_depth: 5
+  subsample: 0.8
+  colsample_bytree: 0.8
+  seed: 42
+
+resnet:
+  pretrained: true            # AST: mAP 0.148 -> 0.347
+  freeze_backbone: false
+  optimizer: adam             # diganti per run: configs/run_resnet_<optimizer>.yaml
+  lr: 0.001                   # LR default PyTorch untuk optimizer tsb.
+  backbone_lr_mult: 0.1
+  weight_decay: 0.0001
+  batch_size: 32
+  max_epochs: 3               # per fold; 5-fold CV di scripts/10
+  early_stopping_patience: 7  # > max_epochs -> ketiga epoch selalu dijalankan,
+                              # bobot epoch terbaik di validasi yang dipakai
+  seed: 42
+
+aggregation:
+  method: mean_prob           # Hershey et al. (ICASSP 2017)
+  threshold: 0.5              # DIPILIH DI VALIDASI, dibekukan ke artifact

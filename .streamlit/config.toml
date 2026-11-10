@@ -1,0 +1,8 @@
+# Dibaca Streamlit saat dijalankan dari akar proyek (python -m streamlit run web/app.py).
+
+[logger]
+# Menekan notifikasi "Help agents write better apps" (ajakan memasang skills
+# Streamlit untuk agen AI) di dalam aplikasi. Streamlit 1.62 menekan notifikasi
+# itu bila opsi ini aktif; efek samping satu-satunya: pesan sambutan di terminal
+# tidak dicetak. CSS di web/ui.py tetap menyembunyikannya sebagai lapis kedua.
+hideWelcomeMessage = true

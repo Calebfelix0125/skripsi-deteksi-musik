@@ -1,0 +1,6 @@
+extends: experiment.yaml
+name: resnet_rmsprop
+# Perbandingan optimizer ResNet-18: RMSprop, LR default PyTorch (1e-2).
+resnet:
+  optimizer: rmsprop
+  lr: 0.01

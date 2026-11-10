@@ -1,0 +1,6 @@
+extends: experiment.yaml
+name: resnet_sgd
+# Perbandingan optimizer ResNet-18: SGD, LR default PyTorch (1e-3), tanpa momentum.
+resnet:
+  optimizer: sgd
+  lr: 0.001

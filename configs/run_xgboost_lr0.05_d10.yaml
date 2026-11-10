@@ -1,0 +1,9 @@
+extends: experiment.yaml
+name: xgboost_lr0.05_d10
+# Eksperimen: learning_rate 0.05, max_depth 10, n_estimators 5000 (selain itu
+# sama dengan xgboost_cw_off). Artifact disimpan terpisah supaya model utama
+# tidak tertimpa.
+xgboost:
+  learning_rate: 0.05
+  max_depth: 10
+  n_estimators: 5000

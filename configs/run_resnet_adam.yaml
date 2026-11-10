@@ -1,0 +1,6 @@
+extends: experiment.yaml
+name: resnet_adam
+# Perbandingan optimizer ResNet-18: Adam, LR default PyTorch (1e-3).
+resnet:
+  optimizer: adam
+  lr: 0.001

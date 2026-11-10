@@ -1,0 +1,58 @@
+# ============================================================
+# DATA — tidak pernah masuk git
+# ============================================================
+datasets/
+fma/
+*.zip
+*.tar
+*.tar.zst
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.npy
+*.npz
+*.pickle
+
+# ============================================================
+# OUTPUT — hasil generate, bisa dibuat ulang
+# ============================================================
+experiments/
+models/*/
+!models/.gitkeep
+*.log
+
+# ============================================================
+# PYTHON
+# ============================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ============================================================
+# EDITOR / OS
+# ============================================================
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ============================================================
+# YANG TETAP DI-COMMIT (pengecualian eksplisit)
+# ============================================================
+!tests/fixtures/*.wav
+!configs/*.yaml
+!requirements/*.txt
+
+# rahasia lokal & audio unggahan user
+.env
+storage/

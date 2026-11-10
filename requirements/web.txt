@@ -1,0 +1,11 @@
+# Frontend Streamlit. Dipasang di mesin yang sama dengan API, atau terpisah --
+# Streamlit hanya bicara HTTP, tidak pernah menyentuh database maupun ml/.
+streamlit>=1.49
+# Penampil PDF di halaman Panduan (st.pdf). Sama dengan extra streamlit[pdf].
+streamlit-pdf>=2.1
+requests>=2.31
+
+# Streamlit belum bisa menulis cookie sendiri (streamlit#861, #9421 masih
+# terbuka), sedangkan st.session_state hilang saat halaman di-refresh.
+# Komponen ini yang membuat sesi login bertahan.
+extra-streamlit-components>=0.1.71

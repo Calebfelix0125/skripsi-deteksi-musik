@@ -1,0 +1,6 @@
+extends: experiment.yaml
+name: resnet_adagrad
+# Perbandingan optimizer ResNet-18: Adagrad, LR default PyTorch (1e-2).
+resnet:
+  optimizer: adagrad
+  lr: 0.01

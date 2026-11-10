@@ -1,0 +1,4 @@
+extends: experiment.yaml
+name: xgboost_cw_off
+# Tanpa class weight (data seimbang). Nama 'cw_off' dipertahankan supaya
+# folder model yang sudah dilatih (models/sonics/<x>/xgboost_cw_off) tetap cocok.

@@ -36,11 +36,12 @@ def _urai_detail(detail) -> tuple[str, dict[str, str]]:
     return str(detail), {}
 
 
-def _kirim(metode: str, path: str, *, json=None, token: str | None = None):
+def _kirim(metode: str, path: str, *, json=None, token: str | None = None,
+           timeout: int = TIMEOUT):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
         r = requests.request(metode, f"{BASE_URL}{path}", json=json,
-                             headers=headers, timeout=TIMEOUT)
+                             headers=headers, timeout=timeout)
     except requests.ConnectionError as exc:
         raise ApiError(0, f"Tidak dapat menghubungi server di {BASE_URL}. "
                           "Pastikan uvicorn sudah jalan.") from exc
@@ -124,6 +125,15 @@ def history_detail(token: str, analysis_id: str) -> dict:
 
 def history_delete(token: str, analysis_id: str) -> None:
     _kirim("DELETE", f"/api/v1/history/{analysis_id}", token=token)
+
+
+def minta_verifikasi(token: str, analysis_id: str) -> None:
+    """Minta server mengirim audio analisis ini ke ahli lewat email.
+
+    Timeout dilonggarkan: server mengunggah lampiran sampai 20 MB ke server
+    email sebelum membalas."""
+    _kirim("POST", f"/api/v1/history/{analysis_id}/verify", token=token,
+           timeout=180)
 
 
 def history_audio(token: str, analysis_id: str) -> bytes:

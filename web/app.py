@@ -193,7 +193,8 @@ with st.sidebar:
         if st.button("Keluar", use_container_width=True):
             ses.akhiri_sesi(cm)
 
-if "toast_masuk" in st.session_state:
-    st.toast(st.session_state.pop("toast_masuk"))
+for _kunci in ("toast_masuk", ui.KUNCI_TOAST):
+    if _kunci in st.session_state:
+        st.toast(st.session_state.pop(_kunci))
 
 menu.run()

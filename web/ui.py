@@ -5,9 +5,11 @@ import re
 
 import streamlit as st
 
+from web import api_client as api
+
 WARNA = {"ai": "🔴", "real": "🟢"}
 NAMA_LABEL = {"ai": "AI", "real": "Manusia"}
-NAMA_MODEL = {"xgboost": "XGBoost (Akurasi: 73%)", "resnet18": "ResNet-18 (Akurasi 95%)"}
+NAMA_MODEL = {"xgboost": "XGBoost (Akurasi: 73%)", "resnet18": "ResNet-18 (Akurasi 96%)"}
 #: Nama saja, tanpa akurasi: dropdown pemilih model menempelkan akurasi yang
 #: dikirim server (metrics.json artifact), bukan angka yang ditulis di sini.
 NAMA_MODEL_POLOS = {"xgboost": "XGBoost", "resnet18": "ResNet-18"}
@@ -18,6 +20,18 @@ DISCLAIMER = (
     "Hasil ini tidak boleh dipakai sebagai bukti tunggal bahwa sebuah karya "
     "dibuat oleh AI."
 )
+
+# ---- verifikasi ahli (tautan di akhir DISCLAIMER) ---------------------------
+TEKS_TAUTAN_AHLI = "Klik disini untuk verifikasi audio ini dengan ahli."
+TEKS_KONFIRMASI_AHLI = (
+    "Tindakan ini akan mengirim berkas audio yang Anda unggah dari email Anda "
+    "ke ahli kami. Anda akan mendapatkan balasan email sesegera mungkin "
+    "setelah proses verifikasi selesai."
+)
+TEKS_TOAST_AHLI = "Audio Anda sedang dalam proses verifikasi oleh ahli."
+#: session_state: pesan toast yang ditampilkan app.py pada putaran berikutnya
+#: (toast dari dalam dialog ikut hilang saat dialognya ditutup lewat rerun).
+KUNCI_TOAST = "toast_umum"
 
 #: CSS global. Selektor memakai data-testid bawaan Streamlit (diverifikasi
 #: pada Streamlit 1.62); kalau Streamlit di-upgrade dan ada elemen yang
@@ -94,6 +108,33 @@ html[data-aigm="keluar"] [data-testid="stExpandSidebarButton"] { display: none !
 .st-key-pop_model button > div > div:first-child,
 .st-key-pop_model button > div > div:first-child > span { justify-content: flex-start; }
 [class*="st-key-opsi_model_"] button > div { justify-content: flex-start; }
+
+/* 11. Tautan "verifikasi dengan ahli" di akhir kalimat disclaimer. Secara
+       teknis itu st.button (harus memicu dialog konfirmasi), tetapi dibuat
+       MENGALIR SEBARIS dengan teks disclaimer dan tampil sebagai tautan biru.
+       Kontainernya ber-key "verif_...": semua pembungkus di dalamnya
+       dijadikan inline supaya caption dan tombol menyatu jadi satu paragraf. */
+[class*="st-key-verif_"] { display: block !important; }
+[class*="st-key-verif_"] div,
+[class*="st-key-verif_"] p,
+[class*="st-key-verif_"] span,
+[class*="st-key-verif_"] button {
+    display: inline !important;
+    width: auto !important;
+}
+[class*="st-key-verif_"] button {
+    padding: 0; border: none; background: none;
+    margin: 0 0 0 0.3em;                       /* spasi setelah "…oleh AI." */
+    min-height: 0; height: auto; line-height: inherit;
+    font-size: 0.875rem;                       /* = ukuran st.caption */
+    color: #1a73e8;
+    text-decoration: underline;
+    cursor: pointer;
+    vertical-align: baseline;
+}
+[class*="st-key-verif_"] button p { font-size: inherit; color: inherit; }
+[class*="st-key-verif_"] button:hover,
+[class*="st-key-verif_"] button:focus-visible { color: #0b4fb3; }
 
 /* 3. Menu navigasi sidebar: item lebih lega dan membulat */
 [data-testid="stSidebarNavLink"] {
@@ -370,7 +411,27 @@ def kartu_model(hasil: dict) -> None:
     # st.caption(f"Keyakinan: {NAMA_KEYAKINAN[hasil['confidence_band']]}")
 
 
-def hasil_analisis(models: list[dict]) -> None:
+@st.dialog("Verifikasi dengan Ahli")
+def _dialog_verifikasi(analysis_id: str) -> None:
+    """Popup konfirmasi. Email baru dikirim setelah user menekan Setuju."""
+    st.write(TEKS_KONFIRMASI_AHLI)
+    batal, setuju = st.columns(2)
+    if batal.button("Batal", key="dlg_ahli_batal", width="stretch"):
+        st.rerun()                                  # menutup dialog
+    if setuju.button("Setuju", key="dlg_ahli_setuju", type="primary", width="stretch"):
+        with st.spinner("Mengirim audio ke ahli…"):
+            try:
+                api.minta_verifikasi(st.session_state.token, analysis_id)
+            except api.ApiError as exc:
+                st.error(exc.detail)                # dialog tetap terbuka
+                return
+        st.session_state[KUNCI_TOAST] = TEKS_TOAST_AHLI
+        st.rerun()
+
+
+def hasil_analisis(models: list[dict], analysis_id: str | None = None) -> None:
+    """`analysis_id`: id analisis yang tersimpan di server. Kalau diisi, di
+    akhir disclaimer muncul tautan untuk mengirim audionya ke ahli."""
     kolom = st.columns(len(models)) if models else []
     for k, m in zip(kolom, models):
         with k:
@@ -380,4 +441,15 @@ def hasil_analisis(models: list[dict]) -> None:
     if len(label) > 1:
         st.warning("Kedua model **tidak sepakat**. Perlakukan hasilnya dengan hati-hati.")
 
-    st.caption(f"⚠️ {DISCLAIMER}")
+    if analysis_id is None:
+        st.caption(f"⚠️ {DISCLAIMER}")
+        return
+
+    # Caption + tombol dalam satu kontainer ber-key; CSS (GAYA, #11) membuat
+    # keduanya mengalir sebaris sehingga tombol tampak sebagai tautan biru di
+    # akhir kalimat.
+    with st.container(key=f"verif_{analysis_id}", gap=None):
+        st.caption(f"⚠️ {DISCLAIMER}")
+        if st.button(TEKS_TAUTAN_AHLI, key=f"tautan_ahli_{analysis_id}",
+                     type="tertiary"):
+            _dialog_verifikasi(analysis_id)

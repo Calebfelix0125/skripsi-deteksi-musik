@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 ALLOWED_EXT = {".mp3", ".wav", ".flac", ".m4a"}
-MAX_BYTES = 20 * 1024 * 1024        # 20 MB
+MAX_BYTES = 20 * 1024 * 1024        # 20 MB; samakan dengan MAKS_UNGGAH_MB di web/halaman.py
 MAX_DURATION_SEC = 600              # 10 menit
 MIN_DURATION_SEC = 20               # = window analisis
 

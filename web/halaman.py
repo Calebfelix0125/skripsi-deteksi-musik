@@ -142,7 +142,8 @@ def analisis() -> None:
         # st.caption(f"{inp['detected_format'].upper()} · {ui.durasi(inp['duration_sec'])} "
         #            f"· {inp['n_segments_analyzed']} segmen dianalisis")
         st.caption(f"Audio berhasil dideteksi selama {hasil['meta']['total_time_ms']:.0f} milidetik")
-        ui.hasil_analisis(list(hasil["models"].values()))
+        # request_id = id analisis di server -> dipakai tautan verifikasi ahli
+        ui.hasil_analisis(list(hasil["models"].values()), hasil["request_id"])
 
 # =============================================================== RIWAYAT ====
 def riwayat() -> None:
@@ -175,7 +176,7 @@ def riwayat() -> None:
                        f"{ui.ukuran(item['file_size_bytes'])}")
             # st.markdown(ringkas)
             # st.divider()
-            ui.hasil_analisis(item["results"])
+            ui.hasil_analisis(item["results"], item["id"])
 
             k1, k2 = st.columns(2)
             with k1:

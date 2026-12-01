@@ -82,6 +82,20 @@ python -m streamlit run web/app.py                      # terminal 2
 `RESNET_ARTIFACT=models/sonics/80_20/resnet_<optimizer>` (mis. `resnet_adam`) setelah ResNet dilatih.
 Cek model yang dimuat: `http://localhost:8000/api/v1/models`.
 
+### Verifikasi ahli (email)
+
+Di akhir disclaimer pada kartu hasil (halaman utama dan Riwayat) ada tautan
+"Klik disini untuk verifikasi audio ini dengan ahli." Setelah dikonfirmasi,
+server mengirim audio analisis itu sebagai lampiran email ke `EMAIL_AHLI`.
+
+- Pengirimnya satu kotak surat milik aplikasi (`SMTP_USER`), bukan alamat
+  pengguna. Nama pengirim memuat nama pengguna dan `Reply-To` berisi email
+  pengguna, jadi balasan ahli langsung sampai ke pengguna.
+- `.env`: isi `SMTP_PASSWORD` dengan App Password Google milik `SMTP_USER`
+  (butuh Verifikasi 2 Langkah; buat di `myaccount.google.com/apppasswords`).
+  Selama kosong, fitur ini membalas "belum dikonfigurasi" dan sisanya tetap jalan.
+- Kode: `api/services/verifikasi.py`, endpoint `POST /api/v1/history/{id}/verify`.
+
 ## Prinsip yang dijaga
 
 | Aturan | Ditegakkan oleh |

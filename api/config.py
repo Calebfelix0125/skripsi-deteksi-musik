@@ -40,6 +40,22 @@ DEVICE: str = os.environ.get("DEVICE", "cpu")
 # --- penyimpanan audio -----------------------------------------------------
 AUDIO_STORAGE_DIR: Path = Path(os.environ.get("AUDIO_STORAGE_DIR", "storage/audio"))
 
+# --- verifikasi ahli (email) -----------------------------------------------
+# Kotak surat MILIK APLIKASI yang dipakai mengirim audio ke ahli; lihat
+# api/services/verifikasi.py. Untuk Gmail: aktifkan Verifikasi 2 Langkah di
+# akun SMTP_USER, buat App Password, lalu isi SMTP_PASSWORD di .env. Selama
+# salah satu dari SMTP_USER / SMTP_PASSWORD / EMAIL_AHLI kosong, endpoint
+# verifikasi membalas 503 dan bagian lain aplikasi tetap berjalan.
+SMTP_HOST: str = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT: int = int(os.environ.get("SMTP_PORT", "587"))
+# "starttls" (port 587), "ssl" (port 465), atau "none" (HANYA ke localhost,
+# untuk server SMTP tiruan saat pengujian).
+SMTP_KEAMANAN: str = os.environ.get("SMTP_KEAMANAN", "starttls").strip().lower()
+SMTP_USER: str | None = os.environ.get("SMTP_USER") or None
+SMTP_PASSWORD: str | None = os.environ.get("SMTP_PASSWORD") or None
+# Alamat ahli yang menerima permintaan verifikasi.
+EMAIL_AHLI: str | None = os.environ.get("EMAIL_AHLI") or None
+
 # --- aturan password -------------------------------------------------------
 # bcrypt hanya memakai 72 byte pertama dan MENGABAIKAN sisanya secara diam-diam.
 # Batas ini membuatnya ditolak terang-terangan, bukan dipotong tanpa
